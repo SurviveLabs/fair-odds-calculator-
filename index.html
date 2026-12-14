@@ -708,4 +708,290 @@
             $("bSpreadMain").textContent = "—";
             $("bSpreadSub").textContent = "Enter book home spread (e.g. -3.5 or +4.5)";
             latestPick = null;
-            re
+            return;
+          }
+
+          var homeEdge = parseFloat($("bHomeEdge").value);
+          if (isNaN(homeEdge)) homeEdge = 2.5;
+
+          var projHome = ((h.avgFor + a.avgAg) / 2) + (homeEdge / 2);
+          var projAway = ((a.avgFor + h.avgAg) / 2) - (homeEdge / 2);
+          var projTotal = projHome + projAway;
+          var projHalf = projTotal * 0.492;
+          var homeMargin = projHome - projAway;
+
+          $("bProjScore").textContent = projHome.toFixed(1) + "-" + projAway.toFixed(1);
+          $("bHalfTotal").textContent = "1H: " + projHalf.toFixed(1);
+          $("bModelTotal").textContent = projTotal.toFixed(1);
+          $("bModelSpread").textContent = formatSpread(homeMargin);
+
+          var bookTotal = parseFloat($("bBookTotal").value);
+          var totalNote = "Total " + projTotal.toFixed(1);
+
+          if (!isNaN(bookTotal) && bookTotal > 0) {
+            var diffT = projTotal - bookTotal;
+            var absT = Math.abs(diffT);
+            var sideT = diffT >= 0 ? ("OVER " + bookTotal) : ("UNDER " + bookTotal);
+
+            if (absT >= 4.5) {
+              tBox.className = "signal-box strong";
+              $("bTotalMain").textContent = "PLAY " + sideT + " (+" + absT.toFixed(1) + " pts)";
+              $("bTotalSub").textContent = "Model: " + projTotal.toFixed(1) + " vs Book: " + bookTotal;
+              totalNote = sideT + " (+" + absT.toFixed(1) + ")";
+            } else if (absT >= 2.5) {
+              tBox.className = "signal-box lean";
+              $("bTotalMain").textContent = "LEAN " + sideT + " (+" + absT.toFixed(1) + " pts)";
+              $("bTotalSub").textContent = "Model: " + projTotal.toFixed(1) + " vs Book: " + bookTotal;
+              totalNote = "Lean " + sideT;
+            } else {
+              tBox.className = "signal-box";
+              $("bTotalMain").textContent = "PASS — Line Accurate (" + absT.toFixed(1) + " pts)";
+              $("bTotalSub").textContent = "Model: " + projTotal.toFixed(1) + " vs Book: " + bookTotal;
+            }
+          } else {
+            tBox.className = "signal-box";
+            $("bTotalMain").textContent = "Model Total: " + projTotal.toFixed(1);
+            $("bTotalSub").textContent = "Enter your book's total line above";
+          }
+
+          var bookSpread = parseFloat($("bBookSpread").value);
+          var spreadNote = "Line " + formatSpread(homeMargin);
+
+          if (!isNaN(bookSpread)) {
+            var coverEdge = homeMargin + bookSpread;
+            var absS = Math.abs(coverEdge);
+            var homeStr = (bookSpread > 0 ? "+" : "") + bookSpread.toFixed(1);
+            var awayHcp = -bookSpread;
+            var awayStr = (awayHcp > 0 ? "+" : "") + awayHcp.toFixed(1);
+            var pickS = coverEdge >= 0 ? (homeLabel + " " + homeStr) : (awayLabel + " " + awayStr);
+
+            if (absS >= 3.5) {
+              sBox.className = "signal-box strong";
+              $("bSpreadMain").textContent = "PLAY " + pickS + " (+" + absS.toFixed(1) + " pts)";
+              $("bSpreadSub").textContent = "Model Home Line: " + formatSpread(homeMargin) + " vs Book: " + homeStr;
+              spreadNote = pickS + " (+" + absS.toFixed(1) + ")";
+            } else if (absS >= 2.0) {
+              sBox.className = "signal-box lean";
+              $("bSpreadMain").textContent = "LEAN " + pickS + " (+" + absS.toFixed(1) + " pts)";
+              $("bSpreadSub").textContent = "Model Home Line: " + formatSpread(homeMargin) + " vs Book: " + homeStr;
+              spreadNote = "Lean " + pickS;
+            } else {
+              sBox.className = "signal-box";
+              $("bSpreadMain").textContent = "PASS — Spread Accurate (" + absS.toFixed(1) + " pts)";
+              $("bSpreadSub").textContent = "Model Home Line: " + formatSpread(homeMargin) + " vs Book: " + homeStr;
+            }
+          } else {
+            sBox.className = "signal-box";
+            $("bSpreadMain").textContent = "Model Home Line: " + formatSpread(homeMargin);
+            $("bSpreadSub").textContent = "Enter book home spread (e.g. -3.5 or +4.5)";
+          }
+
+          latestPick = {
+            sport: "BASKET",
+            matchup: homeLabel + " vs " + awayLabel,
+            summary: projHome.toFixed(1) + "-" + projAway.toFixed(1) + " | " + totalNote + " | " + spreadNote
+          };
+        } else {
+          // FOOTBALL POISSON MODEL
+          var fBox = $("fSignalBox");
+
+          if (!ready) {
+            $("fProb1").textContent = "—";
+            $("fFair1").textContent = "Fair: —";
+            $("fProbX").textContent = "—";
+            $("fFairX").textContent = "Fair: —";
+            $("fProb2").textContent = "—";
+            $("fFair2").textContent = "Fair: —";
+            $("fOver25").textContent = "—";
+            $("fFairO25").textContent = "Fair: —";
+            $("fBtts").textContent = "—";
+            $("fFairBtts").textContent = "Fair: —";
+            fBox.className = "signal-box";
+            $("fSignalMain").textContent = "—";
+            $("fSignalSub").textContent = "Enter at least 3 recent games per team & your book's odds";
+            latestPick = null;
+            return;
+          }
+
+          // Expected Goals with mild +0.18 home boost / -0.12 away trim
+          var xgHome = Math.max(0.25, ((h.avgFor + a.avgAg) / 2) + 0.18);
+          var xgAway = Math.max(0.20, ((a.avgFor + h.avgAg) / 2) - 0.12);
+
+          var p1 = 0, pX = 0, p2 = 0, pO25 = 0, pBtts = 0;
+          for (var hg = 0; hg <= 8; hg++) {
+            var ph = poissonPmf(hg, xgHome);
+            for (var ag = 0; ag <= 8; ag++) {
+              var pa = poissonPmf(ag, xgAway);
+              var p = ph * pa;
+              if (hg > ag) p1 += p;
+              else if (hg === ag) pX += p;
+              else p2 += p;
+              if (hg + ag >= 3) pO25 += p;
+              if (hg >= 1 && ag >= 1) pBtts += p;
+            }
+          }
+
+          var totalP = p1 + pX + p2;
+          p1 /= totalP;
+          pX /= totalP;
+          p2 /= totalP;
+          var pU25 = 1 - pO25;
+
+          $("fProb1").textContent = (p1 * 100).toFixed(1) + "%";
+          $("fFair1").textContent = "Fair: " + (1 / p1).toFixed(2);
+          $("fProbX").textContent = (pX * 100).toFixed(1) + "%";
+          $("fFairX").textContent = "Fair: " + (1 / pX).toFixed(2);
+          $("fProb2").textContent = (p2 * 100).toFixed(1) + "%";
+          $("fFair2").textContent = "Fair: " + (1 / p2).toFixed(2);
+          $("fOver25").textContent = (pO25 * 100).toFixed(1) + "%";
+          $("fFairO25").textContent = "Fair: " + (1 / pO25).toFixed(2);
+          $("fBtts").textContent = (pBtts * 100).toFixed(1) + "%";
+          $("fFairBtts").textContent = "Fair: " + (1 / pBtts).toFixed(2);
+
+          var market = $("fMarket").value;
+          var probMap = { "1": p1, "X": pX, "2": p2, "O25": pO25, "U25": pU25, "BTTS": pBtts };
+          var labelMap = {
+            "1": homeLabel + " Win (1)",
+            "X": "Draw (X)",
+            "2": awayLabel + " Win (2)",
+            "O25": "Over 2.5 Goals",
+            "U25": "Under 2.5 Goals",
+            "BTTS": "BTTS Yes"
+          };
+
+          var selProb = probMap[market] || p1;
+          var selFair = 1 / selProb;
+          var bookOdds = parseFloat($("fBookOdds").value);
+          var pickSummary = "xG " + xgHome.toFixed(2) + "-" + xgAway.toFixed(2);
+
+          if (!isNaN(bookOdds) && bookOdds > 1) {
+            var evPct = ((selProb * bookOdds) - 1) * 100;
+            if (evPct >= 5.0) {
+              fBox.className = "signal-box strong";
+              $("fSignalMain").textContent = "VALUE: " + labelMap[market] + " (+" + evPct.toFixed(1) + "% EV)";
+              $("fSignalSub").textContent = "Book: " + bookOdds.toFixed(2) + " vs Model Fair: " + selFair.toFixed(2);
+              pickSummary = labelMap[market] + " @" + bookOdds.toFixed(2) + " (+" + evPct.toFixed(1) + "% EV)";
+            } else if (evPct > 0) {
+              fBox.className = "signal-box lean";
+              $("fSignalMain").textContent = "SMALL EDGE: " + labelMap[market] + " (+" + evPct.toFixed(1) + "% EV)";
+              $("fSignalSub").textContent = "Book: " + bookOdds.toFixed(2) + " vs Fair: " + selFair.toFixed(2) + " (below +5% target)";
+              pickSummary = "Lean " + labelMap[market] + " @" + bookOdds.toFixed(2);
+            } else {
+              fBox.className = "signal-box";
+              $("fSignalMain").textContent = "NO VALUE (" + evPct.toFixed(1) + "% EV)";
+              $("fSignalSub").textContent = "Book: " + bookOdds.toFixed(2) + " vs Model Fair: " + selFair.toFixed(2);
+            }
+          } else {
+            fBox.className = "signal-box";
+            $("fSignalMain").textContent = labelMap[market] + " Fair Odds: " + selFair.toFixed(2);
+            $("fSignalSub").textContent = "Enter your book's odds to check value";
+          }
+
+          latestPick = {
+            sport: "FOOTY",
+            matchup: homeLabel + " vs " + awayLabel,
+            summary: pickSummary
+          };
+        }
+      }
+
+      function readLogs() {
+        try {
+          var raw = localStorage.getItem("edgeboard_last5_logs");
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function writeLogs(logs) {
+        try {
+          localStorage.setItem("edgeboard_last5_logs", JSON.stringify(logs));
+        } catch (e) {
+          setStatus("Could not save to storage.");
+        }
+      }
+
+      function clearScores() {
+        $("homeName").value = "";
+        $("awayName").value = "";
+        $("bBookTotal").value = "";
+        $("bBookSpread").value = "";
+        $("fBookOdds").value = "";
+        for (var i = 1; i <= 5; i++) {
+          $("hFor" + i).value = "";
+          $("hAg" + i).value = "";
+          $("hOt" + i).checked = false;
+          $("aFor" + i).value = "";
+          $("aAg" + i).value = "";
+          $("aOt" + i).checked = false;
+        }
+        calculate();
+        setStatus("Cleared.");
+      }
+
+      function savePick() {
+        if (!latestPick) {
+          setStatus("Enter at least 3 recent games for each team first.");
+          return;
+        }
+        var logs = readLogs();
+        logs.unshift({
+          id: Date.now(),
+          sport: latestPick.sport,
+          matchup: latestPick.matchup,
+          summary: latestPick.summary,
+          date: new Date().toLocaleDateString([], { month: "short", day: "numeric" })
+        });
+        writeLogs(logs);
+        renderLogs();
+        setStatus("Saved to history.");
+      }
+
+      window.deleteLog = function (id) {
+        var logs = readLogs().filter(function (x) { return x.id !== id; });
+        writeLogs(logs);
+        renderLogs();
+      };
+
+      function renderLogs() {
+        var logs = readLogs();
+        var listEl = $("logList");
+        $("logCount").textContent = logs.length + " Saved";
+
+        if (logs.length === 0) {
+          listEl.innerHTML = '<p style="font-size: 0.82rem; color: var(--text-muted);">No saved picks yet. Enter the last 5 scores for both teams and tap Save Pick to Log.</p>';
+          return;
+        }
+
+        listEl.innerHTML = logs.map(function (item) {
+          return (
+            '<div class="log-item">' +
+              '<div class="log-top">' +
+                '<span>[' + item.sport + '] ' + item.matchup + '</span>' +
+                '<span style="color: var(--text-muted); font-weight: 500;">' + item.date + '</span>' +
+              '</div>' +
+              '<div class="log-sub">' +
+                '<span class="pill-pos">' + item.summary + '</span>' +
+                '<button type="button" class="del-btn" onclick="deleteLog(' + item.id + ')" title="Delete">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      $("tabBasket").addEventListener("click", function () { setSport("basketball"); });
+      $("tabFooty").addEventListener("click", function () { setSport("football"); });
+      $("clearBtn").addEventListener("click", clearScores);
+      $("saveBtn").addEventListener("click", savePick);
+
+      document.addEventListener("input", calculate);
+      document.addEventListener("change", calculate);
+
+      renderLogs();
+      calculate();
+    })();
+  </script>
+</body>
+</html>
