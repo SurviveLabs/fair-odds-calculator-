@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="light dark" />
-  <title>SharpEV — Devig & +EV Scanner</title>
+  <title>SharpEV — Devig & Clean +EV Scanner</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -19,6 +19,8 @@
       --pos-bg: #dcfce7;
       --neg: #b91c1c;
       --neg-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
@@ -36,6 +38,8 @@
         --pos-bg: rgba(22, 101, 52, 0.35);
         --neg: #f87171;
         --neg-bg: rgba(153, 27, 27, 0.35);
+        --warn: #fbbf24;
+        --warn-bg: rgba(146, 64, 14, 0.35);
         --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
       }
     }
@@ -106,11 +110,12 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px;
-      font-size: 0.85rem;
+      padding: 10px 8px;
+      font-size: 0.84rem;
       font-weight: 600;
       border-radius: 7px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .tab-btn.active {
@@ -182,6 +187,53 @@
       border-top: 1px dashed var(--border);
     }
 
+    .clean-ev-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .clean-ev-box.positive {
+      background: var(--pos-bg);
+      border-color: var(--pos);
+      color: var(--pos);
+    }
+
+    .clean-ev-box.mixed {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .clean-ev-box.negative {
+      background: var(--neg-bg);
+      border-color: var(--neg);
+      color: var(--neg);
+    }
+
+    .clean-ev-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.9;
+    }
+
+    .clean-ev-main {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .clean-ev-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
     .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -199,47 +251,19 @@
     .method-title {
       font-size: 0.78rem;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .method-row {
       display: flex;
       justify-content: space-between;
       font-size: 0.78rem;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       color: var(--text-muted);
     }
 
     .method-row strong {
       color: var(--text);
-    }
-
-    .ev-pill {
-      margin-top: 8px;
-      padding: 7px 8px;
-      border-radius: 7px;
-      text-align: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: var(--surface);
-      color: var(--text-muted);
-    }
-
-    .ev-pill.positive {
-      background: var(--pos-bg);
-      color: var(--pos);
-    }
-
-    .ev-pill.negative {
-      background: var(--neg-bg);
-      color: var(--neg);
-    }
-
-    .stake-note {
-      margin-top: 8px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      text-align: center;
     }
 
     .btn-row {
@@ -256,6 +280,7 @@
       font-weight: 600;
       border: none;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .btn-secondary {
@@ -343,39 +368,39 @@
   <div class="container">
     <header>
       <h1>SharpEV Scanner</h1>
-      <span class="badge">Mult + Power</span>
+      <span class="badge">Clean EV + CLV</span>
     </header>
 
     <div class="card">
-      <div class="tabs">
-        <button type="button" class="tab-btn active" id="tab2Way" onclick="setMarketType(2)">2-Way (Totals / Spread)</button>
-        <button type="button" class="tab-btn" id="tab3Way" onclick="setMarketType(3)">3-Way (1X2 Football)</button>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab2Way" data-type="2">2-Way (Totals / Spread)</button>
+        <button type="button" class="tab-btn" id="tab3Way" data-type="3">3-Way (1X2 Football)</button>
       </div>
 
       <div class="section-title">1. Sharp Book Odds (e.g. Pinnacle)</div>
       <div id="inputs2Way" class="grid-2">
         <div class="input-group">
           <label for="sharpA2">Side A (Over / Home)</label>
-          <input type="number" id="sharpA2" step="any" inputmode="decimal" placeholder="1.91" oninput="calculate()" />
+          <input type="number" id="sharpA2" step="any" inputmode="decimal" placeholder="1.91" />
         </div>
         <div class="input-group">
           <label for="sharpB2">Side B (Under / Away)</label>
-          <input type="number" id="sharpB2" step="any" inputmode="decimal" placeholder="1.95" oninput="calculate()" />
+          <input type="number" id="sharpB2" step="any" inputmode="decimal" placeholder="1.95" />
         </div>
       </div>
 
       <div id="inputs3Way" class="grid-3 hidden">
         <div class="input-group">
           <label for="sharp1">1 (Home)</label>
-          <input type="number" id="sharp1" step="any" inputmode="decimal" placeholder="2.15" oninput="calculate()" />
+          <input type="number" id="sharp1" step="any" inputmode="decimal" placeholder="2.15" />
         </div>
         <div class="input-group">
           <label for="sharpX">X (Draw)</label>
-          <input type="number" id="sharpX" step="any" inputmode="decimal" placeholder="3.45" oninput="calculate()" />
+          <input type="number" id="sharpX" step="any" inputmode="decimal" placeholder="3.45" />
         </div>
         <div class="input-group">
           <label for="sharp2">2 (Away)</label>
-          <input type="number" id="sharp2" step="any" inputmode="decimal" placeholder="3.50" oninput="calculate()" />
+          <input type="number" id="sharp2" step="any" inputmode="decimal" placeholder="3.50" />
         </div>
       </div>
 
@@ -386,29 +411,29 @@
     </div>
 
     <div class="card">
-      <div class="section-title">2. Target Bookmaker & Side-by-Side Devig</div>
+      <div class="section-title">2. Target Bookmaker & Clean EV Check</div>
       <div class="grid-2">
         <div class="input-group">
           <label for="targetSide">Target Outcome</label>
-          <select id="targetSide" onchange="calculate()">
+          <select id="targetSide">
             <option value="0">Side A (Over / Home)</option>
             <option value="1">Side B (Under / Away)</option>
           </select>
         </div>
         <div class="input-group">
           <label for="softOdds">Your Book's Odds</label>
-          <input type="number" id="softOdds" step="any" inputmode="decimal" placeholder="2.04" oninput="calculate()" />
+          <input type="number" id="softOdds" step="any" inputmode="decimal" placeholder="2.04" />
         </div>
       </div>
 
       <div class="grid-2" style="margin-top: 10px;">
         <div class="input-group">
           <label for="bankroll">Bankroll (Optional)</label>
-          <input type="number" id="bankroll" step="any" inputmode="decimal" placeholder="10000" oninput="calculate()" />
+          <input type="number" id="bankroll" step="any" inputmode="decimal" placeholder="10000" />
         </div>
         <div class="input-group">
           <label for="kellyFrac">Kelly Fraction</label>
-          <select id="kellyFrac" onchange="calculate()">
+          <select id="kellyFrac">
             <option value="0.25" selected>Quarter Kelly (0.25x)</option>
             <option value="0.5">Half Kelly (0.50x)</option>
             <option value="1">Full Kelly (1.00x)</option>
@@ -416,32 +441,36 @@
         </div>
       </div>
 
+      <div class="clean-ev-box" id="cleanEvBox">
+        <div class="clean-ev-label">Clean EV (Conservative Floor)</div>
+        <div class="clean-ev-main" id="cleanEvValue">—</div>
+        <div class="clean-ev-sub" id="cleanEvSub">Enter sharp odds &amp; your book's odds</div>
+      </div>
+
       <div class="compare-grid">
         <div class="method-card">
           <div class="method-title">Multiplicative</div>
           <div class="method-row"><span>True Prob</span><strong id="multProb">—</strong></div>
           <div class="method-row"><span>Fair Odds</span><strong id="multFair">—</strong></div>
-          <div class="ev-pill" id="multEv">EV: —</div>
+          <div class="method-row"><span>EV</span><strong id="multEvText">—</strong></div>
         </div>
 
         <div class="method-card">
           <div class="method-title">Power</div>
           <div class="method-row"><span>True Prob</span><strong id="powProb">—</strong></div>
           <div class="method-row"><span>Fair Odds</span><strong id="powFair">—</strong></div>
-          <div class="ev-pill" id="powEv">EV: —</div>
+          <div class="method-row"><span>EV</span><strong id="powEvText">—</strong></div>
         </div>
       </div>
 
-      <div class="stake-note" id="stakeSummary">Enter sharp & target odds to compare both devig methods</div>
-
       <div class="input-group" style="margin-top: 10px;">
         <label for="fixtureNote">Fixture / Line Note (for CLV Log)</label>
-        <input type="text" id="fixtureNote" placeholder="e.g. Bulls O218.5 @ 2.04" style="font-weight: 400; font-size: 0.9rem;" />
+        <input type="text" id="fixtureNote" placeholder="e.g. Arsenal vs Chelsea Home @ 2.28" style="font-weight: 400; font-size: 0.9rem;" />
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-secondary" onclick="clearInputs()">Clear</button>
-        <button type="button" class="btn btn-primary" onclick="saveBet()">Save to CLV Log</button>
+        <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+        <button type="button" class="btn btn-primary" id="saveBtn">Save to CLV Log</button>
       </div>
       <div class="status-msg" id="statusMsg"></div>
     </div>
@@ -456,221 +485,213 @@
   </div>
 
   <script>
-    var marketType = 2;
-    var currentCalc = null;
+    (function () {
+      var marketType = 2;
+      var currentCalc = null;
 
-    function setStatus(msg) {
-      var el = document.getElementById("statusMsg");
-      if (!el) return;
-      el.textContent = msg || "";
-      if (msg) {
-        setTimeout(function () {
-          if (el.textContent === msg) el.textContent = "";
-        }, 2500);
+      function $(id) {
+        return document.getElementById(id);
       }
-    }
 
-    function readLogs() {
-      try {
-        var raw = localStorage.getItem("sharpev_logs");
-        var parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function writeLogs(logs) {
-      try {
-        localStorage.setItem("sharpev_logs", JSON.stringify(logs));
-      } catch (e) {
-        setStatus("Could not save to browser storage.");
-      }
-    }
-
-    function setMarketType(type) {
-      marketType = type;
-      document.getElementById("tab2Way").classList.toggle("active", type === 2);
-      document.getElementById("tab3Way").classList.toggle("active", type === 3);
-      document.getElementById("inputs2Way").classList.toggle("hidden", type !== 2);
-      document.getElementById("inputs3Way").classList.toggle("hidden", type !== 3);
-
-      var select = document.getElementById("targetSide");
-      if (type === 2) {
-        select.innerHTML = '<option value="0">Side A (Over / Home)</option><option value="1">Side B (Under / Away)</option>';
-      } else {
-        select.innerHTML = '<option value="0">1 (Home Win)</option><option value="1">X (Draw)</option><option value="2">2 (Away Win)</option>';
-      }
-      calculate();
-    }
-
-    function solvePowerExponent(probs) {
-      var low = 0.05;
-      var high = 6.0;
-      for (var i = 0; i < 80; i++) {
-        var mid = (low + high) / 2;
-        var sum = 0;
-        for (var j = 0; j < probs.length; j++) {
-          sum += Math.pow(probs[j], mid);
+      function setStatus(msg) {
+        var el = $("statusMsg");
+        if (!el) return;
+        el.textContent = msg || "";
+        if (msg) {
+          setTimeout(function () {
+            if (el.textContent === msg) el.textContent = "";
+          }, 2500);
         }
-        if (sum > 1) {
-          low = mid;
+      }
+
+      function readLogs() {
+        try {
+          var raw = localStorage.getItem("sharpev_logs");
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function writeLogs(logs) {
+        try {
+          localStorage.setItem("sharpev_logs", JSON.stringify(logs));
+        } catch (e) {
+          setStatus("Could not save to storage.");
+        }
+      }
+
+      function populateTargetSelect(type) {
+        var select = $("targetSide");
+        var prevVal = select.value;
+        while (select.firstChild) {
+          select.removeChild(select.firstChild);
+        }
+        var options = (type === 3)
+          ? [
+              { v: "0", t: "1 (Home Win)" },
+              { v: "1", t: "X (Draw)" },
+              { v: "2", t: "2 (Away Win)" }
+            ]
+          : [
+              { v: "0", t: "Side A (Over / Home)" },
+              { v: "1", t: "Side B (Under / Away)" }
+            ];
+
+        for (var i = 0; i < options.length; i++) {
+          var opt = document.createElement("option");
+          opt.value = options[i].v;
+          opt.textContent = options[i].t;
+          select.appendChild(opt);
+        }
+
+        if (prevVal === "0" || (type === 2 && prevVal === "1") || (type === 3 && (prevVal === "1" || prevVal === "2"))) {
+          select.value = prevVal;
         } else {
-          high = mid;
+          select.value = "0";
         }
       }
-      return (low + high) / 2;
-    }
 
-    function formatEvBadge(el, evPct) {
-      el.classList.remove("positive", "negative");
-      if (evPct > 0) {
-        el.classList.add("positive");
-        el.textContent = "+" + evPct.toFixed(2) + "% EV";
-      } else {
-        el.classList.add("negative");
-        el.textContent = evPct.toFixed(2) + "% EV";
-      }
-    }
-
-    function calculate() {
-      var sharpOdds = [];
-      if (marketType === 2) {
-        var a = parseFloat(document.getElementById("sharpA2").value);
-        var b = parseFloat(document.getElementById("sharpB2").value);
-        if (a > 1 && b > 1) sharpOdds = [a, b];
-      } else {
-        var o1 = parseFloat(document.getElementById("sharp1").value);
-        var ox = parseFloat(document.getElementById("sharpX").value);
-        var o2 = parseFloat(document.getElementById("sharp2").value);
-        if (o1 > 1 && ox > 1 && o2 > 1) sharpOdds = [o1, ox, o2];
+      function setMarketType(type) {
+        marketType = (type === 3) ? 3 : 2;
+        $("tab2Way").classList.toggle("active", marketType === 2);
+        $("tab3Way").classList.toggle("active", marketType === 3);
+        $("inputs2Way").classList.toggle("hidden", marketType !== 2);
+        $("inputs3Way").classList.toggle("hidden", marketType !== 3);
+        populateTargetSelect(marketType);
+        calculate();
       }
 
-      var vigEl = document.getElementById("vigDisplay");
-      var kEl = document.getElementById("kDisplay");
-      var multProbEl = document.getElementById("multProb");
-      var multFairEl = document.getElementById("multFair");
-      var multEvEl = document.getElementById("multEv");
-      var powProbEl = document.getElementById("powProb");
-      var powFairEl = document.getElementById("powFair");
-      var powEvEl = document.getElementById("powEv");
-      var stakeSummaryEl = document.getElementById("stakeSummary");
-
-      if (sharpOdds.length === 0) {
-        vigEl.textContent = "—";
-        kEl.textContent = "—";
-        multProbEl.textContent = "—";
-        multFairEl.textContent = "—";
-        multEvEl.className = "ev-pill";
-        multEvEl.textContent = "EV: —";
-        powProbEl.textContent = "—";
-        powFairEl.textContent = "—";
-        powEvEl.className = "ev-pill";
-        powEvEl.textContent = "EV: —";
-        stakeSummaryEl.textContent = "Enter sharp & target odds to compare both devig methods";
-        currentCalc = null;
-        return;
+      function solvePowerExponent(probs) {
+        var low = 0.05;
+        var high = 6.0;
+        for (var i = 0; i < 80; i++) {
+          var mid = (low + high) / 2;
+          var sum = 0;
+          for (var j = 0; j < probs.length; j++) {
+            sum += Math.pow(probs[j], mid);
+          }
+          if (sum > 1) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return (low + high) / 2;
       }
 
-      var impliedProbs = sharpOdds.map(function (o) { return 1 / o; });
-      var totalImplied = impliedProbs.reduce(function (sum, p) { return sum + p; }, 0);
-      var vig = (totalImplied - 1) * 100;
-      vigEl.textContent = vig.toFixed(2) + "%";
-
-      var targetSelect = document.getElementById("targetSide");
-      var targetIdx = parseInt(targetSelect.value, 10) || 0;
-      if (targetIdx >= impliedProbs.length) targetIdx = 0;
-
-      var multProb = impliedProbs[targetIdx] / totalImplied;
-      var multFair = 1 / multProb;
-
-      var k = solvePowerExponent(impliedProbs);
-      var powProb = Math.pow(impliedProbs[targetIdx], k);
-      var powFair = 1 / powProb;
-
-      kEl.textContent = k.toFixed(4);
-      multProbEl.textContent = (multProb * 100).toFixed(2) + "%";
-      multFairEl.textContent = multFair.toFixed(3);
-      powProbEl.textContent = (powProb * 100).toFixed(2) + "%";
-      powFairEl.textContent = powFair.toFixed(3);
-
-      var softOdds = parseFloat(document.getElementById("softOdds").value);
-      var bankroll = parseFloat(document.getElementById("bankroll").value);
-      var kellyFrac = parseFloat(document.getElementById("kellyFrac").value);
-
-      if (!isNaN(bankroll) && bankroll > 0) {
-        try { localStorage.setItem("sharpev_bankroll", String(bankroll)); } catch (e) {}
+      function fmtPct(num) {
+        return (num >= 0 ? "+" : "") + num.toFixed(2) + "%";
       }
 
-      if (!(softOdds > 1)) {
-        multEvEl.className = "ev-pill";
-        multEvEl.textContent = "Enter book odds";
-        powEvEl.className = "ev-pill";
-        powEvEl.textContent = "Enter book odds";
-        stakeSummaryEl.textContent = "Fair Odds — Mult: " + multFair.toFixed(3) + " | Power: " + powFair.toFixed(3);
-        currentCalc = null;
-        return;
-      }
+      function calculate() {
+        var sharpOdds = [];
+        if (marketType === 2) {
+          var a = parseFloat($("sharpA2").value);
+          var b = parseFloat($("sharpB2").value);
+          if (a > 1 && b > 1) sharpOdds = [a, b];
+        } else {
+          var o1 = parseFloat($("sharp1").value);
+          var ox = parseFloat($("sharpX").value);
+          var o2 = parseFloat($("sharp2").value);
+          if (o1 > 1 && ox > 1 && o2 > 1) sharpOdds = [o1, ox, o2];
+        }
 
-      var multEv = (multProb * softOdds) - 1;
-      var multEvPct = multEv * 100;
-      var powEv = (powProb * softOdds) - 1;
-      var powEvPct = powEv * 100;
+        var box = $("cleanEvBox");
+        var mainEl = $("cleanEvValue");
+        var subEl = $("cleanEvSub");
 
-      formatEvBadge(multEvEl, multEvPct);
-      formatEvBadge(powEvEl, powEvPct);
+        if (sharpOdds.length === 0) {
+          $("vigDisplay").textContent = "—";
+          $("kDisplay").textContent = "—";
+          $("multProb").textContent = "—";
+          $("multFair").textContent = "—";
+          $("multEvText").textContent = "—";
+          $("powProb").textContent = "—";
+          $("powFair").textContent = "—";
+          $("powEvText").textContent = "—";
+          box.className = "clean-ev-box";
+          mainEl.textContent = "—";
+          subEl.textContent = "Enter sharp odds & your book's odds";
+          currentCalc = null;
+          return;
+        }
 
-      var conservativeEv = Math.min(multEv, powEv);
-      var conservativeEvPct = conservativeEv * 100;
-      var fullKelly = conservativeEv / (softOdds - 1);
-      var recKellyPct = Math.max(0, fullKelly * kellyFrac * 100);
-      var stakeAmt = (!isNaN(bankroll) && bankroll > 0 && conservativeEv > 0)
-        ? " (" + ((recKellyPct / 100) * bankroll).toFixed(0) + ")"
-        : "";
+        var impliedProbs = sharpOdds.map(function (o) { return 1 / o; });
+        var totalImplied = impliedProbs.reduce(function (sum, p) { return sum + p; }, 0);
+        var vig = (totalImplied - 1) * 100;
+        $("vigDisplay").textContent = vig.toFixed(2) + "%";
 
-      if (conservativeEv > 0) {
-        stakeSummaryEl.textContent = "Conservative Stake (" + kellyFrac + "x): " + recKellyPct.toFixed(2) + "%" + stakeAmt + " | Both +EV";
-      } else if (multEv > 0 || powEv > 0) {
-        stakeSummaryEl.textContent = "Mixed Edge (" + conservativeEvPct.toFixed(2) + "% conservative EV) — thin edge";
-      } else {
-        stakeSummaryEl.textContent = "No Edge under Multiplicative or Power devigging";
-      }
+        var targetSelect = $("targetSide");
+        var targetIdx = parseInt(targetSelect.value, 10) || 0;
+        if (targetIdx >= impliedProbs.length) targetIdx = 0;
 
-      var sideLabel = targetSelect.selectedOptions[0] ? targetSelect.selectedOptions[0].text : "Pick";
-      currentCalc = {
-        sideLabel: sideLabel,
-        softOdds: softOdds,
-        multFair: parseFloat(multFair.toFixed(3)),
-        powFair: parseFloat(powFair.toFixed(3)),
-        multEvPct: parseFloat(multEvPct.toFixed(2)),
-        powEvPct: parseFloat(powEvPct.toFixed(2))
-      };
-    }
+        var multProb = impliedProbs[targetIdx] / totalImplied;
+        var multFair = 1 / multProb;
 
-    function clearInputs() {
-      var ids = ["sharpA2", "sharpB2", "sharp1", "sharpX", "sharp2", "softOdds", "fixtureNote"];
-      for (var i = 0; i < ids.length; i++) {
-        document.getElementById(ids[i]).value = "";
-      }
-      calculate();
-      setStatus("Inputs cleared.");
-    }
+        var k = solvePowerExponent(impliedProbs);
+        var powProb = Math.pow(impliedProbs[targetIdx], k);
+        var powFair = 1 / powProb;
 
-    function saveBet() {
-      if (!currentCalc) {
-        setStatus("Enter valid sharp odds (>1) and your book's odds (>1) first.");
-        return;
-      }
-      var noteInput = document.getElementById("fixtureNote").value.trim();
-      var note = noteInput || (currentCalc.sideLabel + " Pick");
-      var logs = readLogs();
-      logs.unshift({
-        id: Date.now(),
-        note: note,
-        takenOdds: currentCalc.softOdds,
-        multFair: currentCalc.multFair,
-        powFair: currentCalc.powFair,
-        multEvPct: currentCalc.multEvPct,
-        powEvPct: currentCalc.powEvPct,
-        closingOdds: null,
-        date: new Date()
+        $("kDisplay").textContent = k.toFixed(4);
+        $("multProb").textContent = (multProb * 100).toFixed(2) + "%";
+        $("multFair").textContent = multFair.toFixed(3);
+        $("powProb").textContent = (powProb * 100).toFixed(2) + "%";
+        $("powFair").textContent = powFair.toFixed(3);
+
+        var softOdds = parseFloat($("softOdds").value);
+        var bankroll = parseFloat($("bankroll").value);
+        var kellyFrac = parseFloat($("kellyFrac").value);
+
+        if (!isNaN(bankroll) && bankroll > 0) {
+          try { localStorage.setItem("sharpev_bankroll", String(bankroll)); } catch (e) {}
+        }
+
+        if (!(softOdds > 1)) {
+          $("multEvText").textContent = "—";
+          $("powEvText").textContent = "—";
+          box.className = "clean-ev-box";
+          mainEl.textContent = "Fair " + Math.max(multFair, powFair).toFixed(3);
+          subEl.textContent = "Enter your book's odds to see Clean EV";
+          currentCalc = null;
+          return;
+        }
+
+        var multEv = (multProb * softOdds) - 1;
+        var multEvPct = multEv * 100;
+        var powEv = (powProb * softOdds) - 1;
+        var powEvPct = powEv * 100;
+
+        $("multEvText").textContent = fmtPct(multEvPct);
+        $("powEvText").textContent = fmtPct(powEvPct);
+
+        // Clean EV = conservative floor across both Multiplicative & Power devigging
+        var cleanEv = Math.min(multEv, powEv);
+        var cleanEvPct = cleanEv * 100;
+
+        if (cleanEv > 0) {
+          var fullKelly = cleanEv / (softOdds - 1);
+          var recKellyPct = Math.max(0, fullKelly * kellyFrac * 100);
+          var stakeText = (!isNaN(bankroll) && bankroll > 0)
+            ? " | Stake: " + ((recKellyPct / 100) * bankroll).toFixed(0) + " (" + recKellyPct.toFixed(2) + "%)"
+            : " | Kelly: " + recKellyPct.toFixed(2) + "%";
+
+          box.className = "clean-ev-box positive";
+          mainEl.textContent = "CLEAN " + fmtPct(cleanEvPct) + " EV";
+          subEl.textContent = "Passes Mult & Power" + stakeText;
+        } else if (multEv > 0 || powEv > 0) {
+          box.className = "clean-ev-box mixed";
+          mainEl.textContent = "MIXED (" + fmtPct(cleanEvPct) + " Clean)";
+          subEl.textContent = "Only one devig method shows +EV — proceed with caution";
+        } else {
+          box.className = "clean-ev-box negative";
+          mainEl.textContent = fmtPct(cleanEvPct) + " EV";
+          subEl.textContent = "No edge under Multiplicative or Power devigging";
+        }
+
+        var sideLabel = targetSelect.selectedOptions[0] ? targetSelect.selectedOptions[0].text : "Pick";
+        currentCalc = {
+          sideLabel: sideLabel,
+          softOdds: softOdds,
+          cleanEvPct: parseFl
