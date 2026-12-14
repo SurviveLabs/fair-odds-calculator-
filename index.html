@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="light dark" />
-  <title>HoopsEdge — Blended Totals & Spread Model</title>
+  <title>EdgeBoard — Last-5 Basketball & Football Model</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -52,10 +52,10 @@
     }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       padding: 14px;
-      padding-bottom: 48px;
+      padding-bottom: 52px;
       line-height: 1.4;
       -webkit-tap-highlight-color: transparent;
     }
@@ -69,22 +69,51 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     header h1 {
       font-size: 1.2rem;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .badge {
       font-size: 0.72rem;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--surface-alt);
       color: var(--text-muted);
       border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
     }
 
     .card {
@@ -97,12 +126,103 @@
     }
 
     .section-title {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
       margin-bottom: 8px;
+    }
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .team-name {
+      max-width: 170px;
+      padding: 6px 9px;
+      font-size: 0.88rem;
+    }
+
+    .score-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 16px 1fr auto;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .game-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dash {
+      text-align: center;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .score-input {
+      text-align: center;
+      padding: 8px 6px;
+    }
+
+    .ot-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ot-toggle input {
+      width: auto;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+
+    .avg-strip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
     }
 
     .grid-2 {
@@ -124,46 +244,9 @@
     }
 
     label {
-      font-size: 0.76rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    input, select {
-      width: 100%;
-      padding: 9px 10px;
-      font-size: 0.98rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      color: var(--text);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--primary);
-    }
-
-    .team-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
-    .team-name-input {
-      font-size: 0.9rem;
-      font-weight: 700;
-      padding: 6px 9px;
-    }
-
-    .proj-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
+      color: var(--text-muted);
     }
 
     .stat-box {
@@ -178,13 +261,18 @@
       font-size: 0.68rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.03em;
       margin-bottom: 2px;
     }
 
     .stat-val {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .signal-box {
@@ -208,22 +296,26 @@
     }
 
     .signal-title {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       opacity: 0.9;
     }
 
     .signal-main {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
       margin: 2px 0;
     }
 
     .signal-sub {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       opacity: 0.95;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     .btn-row {
@@ -237,7 +329,7 @@
       padding: 11px;
       border-radius: 9px;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
       border: none;
       cursor: pointer;
       touch-action: manipulation;
@@ -315,121 +407,161 @@
 <body>
   <div class="container">
     <header>
-      <h1>HoopsEdge Model</h1>
-      <span class="badge">60/40 Blend · Auto Theme</span>
+      <h1>EdgeBoard Last-5</h1>
+      <span class="badge">Zero-Math Scanner</span>
     </header>
 
-    <!-- HOME TEAM -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabBasket">Basketball</button>
+      <button type="button" class="tab-btn" id="tabFooty">Football</button>
+    </div>
+
+    <!-- HOME LAST 5 SCORES -->
     <div class="card">
       <div class="team-header">
-        <span class="section-title" style="margin-bottom: 0;">1. Home Team Averages</span>
-        <input type="text" id="homeName" class="team-name-input" placeholder="Home Team" style="max-width: 175px;" />
+        <span class="section-title" style="margin-bottom: 0;">1. Home Team Last 5 Games</span>
+        <input type="text" id="homeName" class="team-name" placeholder="Home Team" />
       </div>
-      <div class="grid-2">
-        <div class="input-group">
-          <label for="hSeasonFor">Season Pts Scored</label>
-          <input type="number" id="hSeasonFor" step="any" inputmode="decimal" placeholder="114.5" />
-        </div>
-        <div class="input-group">
-          <label for="hSeasonAg">Season Pts Allowed</label>
-          <input type="number" id="hSeasonAg" step="any" inputmode="decimal" placeholder="111.2" />
-        </div>
-        <div class="input-group">
-          <label for="hL5For">Last 5 Pts Scored</label>
-          <input type="number" id="hL5For" step="any" inputmode="decimal" placeholder="118.0" />
-        </div>
-        <div class="input-group">
-          <label for="hL5Ag">Last 5 Pts Allowed</label>
-          <input type="number" id="hL5Ag" step="any" inputmode="decimal" placeholder="109.4" />
-        </div>
+      <div style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px;">
+        Enter <strong>Team Score</strong> on the left and <strong>Opponent Score</strong> on the right (tick OT if overtime):
+      </div>
+      <div class="score-rows" id="homeRows"></div>
+      <div class="avg-strip">
+        <span>Valid Games: <strong id="hCount">0/5</strong></span>
+        <span>Avg Scored: <strong id="hAvgFor">—</strong> | Allowed: <strong id="hAvgAg">—</strong></span>
       </div>
     </div>
 
-    <!-- AWAY TEAM -->
+    <!-- AWAY LAST 5 SCORES -->
     <div class="card">
       <div class="team-header">
-        <span class="section-title" style="margin-bottom: 0;">2. Away Team Averages</span>
-        <input type="text" id="awayName" class="team-name-input" placeholder="Away Team" style="max-width: 175px;" />
+        <span class="section-title" style="margin-bottom: 0;">2. Away Team Last 5 Games</span>
+        <input type="text" id="awayName" class="team-name" placeholder="Away Team" />
       </div>
-      <div class="grid-2">
-        <div class="input-group">
-          <label for="aSeasonFor">Season Pts Scored</label>
-          <input type="number" id="aSeasonFor" step="any" inputmode="decimal" placeholder="112.0" />
-        </div>
-        <div class="input-group">
-          <label for="aSeasonAg">Season Pts Allowed</label>
-          <input type="number" id="aSeasonAg" step="any" inputmode="decimal" placeholder="113.8" />
-        </div>
-        <div class="input-group">
-          <label for="aL5For">Last 5 Pts Scored</label>
-          <input type="number" id="aL5For" step="any" inputmode="decimal" placeholder="115.2" />
-        </div>
-        <div class="input-group">
-          <label for="aL5Ag">Last 5 Pts Allowed</label>
-          <input type="number" id="aL5Ag" step="any" inputmode="decimal" placeholder="116.0" />
-        </div>
+      <div style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px;">
+        Enter <strong>Team Score</strong> on the left and <strong>Opponent Score</strong> on the right:
+      </div>
+      <div class="score-rows" id="awayRows"></div>
+      <div class="avg-strip">
+        <span>Valid Games: <strong id="aCount">0/5</strong></span>
+        <span>Avg Scored: <strong id="aAvgFor">—</strong> | Allowed: <strong id="aAvgAg">—</strong></span>
       </div>
     </div>
 
-    <!-- SETTINGS & BOOK LINE COMPARISON -->
-    <div class="card">
-      <div class="section-title">3. Model Projection vs. Book Line</div>
+    <!-- BASKETBALL OUTPUTS -->
+    <div class="card" id="basketPanel">
+      <div class="section-title">3. Basketball Projection vs. Book Line</div>
 
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <div class="input-group">
-          <label for="homeEdge">Home Court Edge (Pts)</label>
-          <input type="number" id="homeEdge" step="0.5" inputmode="decimal" value="2.5" />
-        </div>
-        <div class="input-group">
-          <label for="formWeight">Last-5 Form Weight</label>
-          <select id="formWeight">
-            <option value="0.30">30% Last 5 / 70% Season</option>
-            <option value="0.40" selected>40% Last 5 / 60% Season</option>
-            <option value="0.50">50% Last 5 / 50% Season</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="proj-grid">
+      <div class="grid-3" style="margin-bottom: 10px;">
         <div class="stat-box">
           <div class="stat-label">Proj Score</div>
-          <div class="stat-val" id="projScore">—</div>
+          <div class="stat-val" id="bProjScore">—</div>
+          <div class="stat-sub" id="bHalfTotal">1H: —</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Model Total</div>
-          <div class="stat-val" id="projTotal">—</div>
+          <div class="stat-val" id="bModelTotal">—</div>
+          <div class="stat-sub">Full Time</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Model Spread</div>
-          <div class="stat-val" id="projSpread">—</div>
+          <div class="stat-val" id="bModelSpread">—</div>
+          <div class="stat-sub">Home Line</div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 8px;">
+        <div class="input-group">
+          <label for="bHomeEdge">Home Edge</label>
+          <input type="number" id="bHomeEdge" step="0.5" inputmode="decimal" value="2.5" />
+        </div>
+        <div class="input-group">
+          <label for="bBookTotal">Book Total</label>
+          <input type="number" id="bBookTotal" step="0.5" inputmode="decimal" placeholder="224.5" />
+        </div>
+        <div class="input-group">
+          <label for="bBookSpread">Book Home Hcp</label>
+          <input type="number" id="bBookSpread" step="0.5" inputmode="decimal" placeholder="-3.5" />
+        </div>
+      </div>
+
+      <div class="signal-box" id="bTotalBox">
+        <div class="signal-title">Full-Time Total Signal (Need ≥ 4.5 pts)</div>
+        <div class="signal-main" id="bTotalMain">—</div>
+        <div class="signal-sub" id="bTotalSub">Enter at least 3 recent games per team &amp; book total</div>
+      </div>
+
+      <div class="signal-box" id="bSpreadBox">
+        <div class="signal-title">Point Spread Signal (Need ≥ 3.5 pts)</div>
+        <div class="signal-main" id="bSpreadMain">—</div>
+        <div class="signal-sub" id="bSpreadSub">Enter book home spread (e.g. -3.5 or +4.5)</div>
+      </div>
+    </div>
+
+    <!-- FOOTBALL OUTPUTS -->
+    <div class="card hidden" id="footyPanel">
+      <div class="section-title">3. Football Poisson Projection vs. Book Odds</div>
+
+      <div class="grid-3" style="margin-bottom: 10px;">
+        <div class="stat-box">
+          <div class="stat-label">1 (Home)</div>
+          <div class="stat-val" id="fProb1">—</div>
+          <div class="stat-sub" id="fFair1">Fair: —</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">X (Draw)</div>
+          <div class="stat-val" id="fProbX">—</div>
+          <div class="stat-sub" id="fFairX">Fair: —</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">2 (Away)</div>
+          <div class="stat-val" id="fProb2">—</div>
+          <div class="stat-sub" id="fFair2">Fair: —</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="stat-box">
+          <div class="stat-label">Over 2.5 Goals</div>
+          <div class="stat-val" id="fOver25">—</div>
+          <div class="stat-sub" id="fFairO25">Fair: —</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Both Teams Score</div>
+          <div class="stat-val" id="fBtts">—</div>
+          <div class="stat-sub" id="fFairBtts">Fair: —</div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="input-group">
-          <label for="bookTotal">Book Total Line (O/U)</label>
-          <input type="number" id="bookTotal" step="0.5" inputmode="decimal" placeholder="224.5" />
+          <label for="fMarket">Check Book Market</label>
+          <select id="fMarket">
+            <option value="1">1 (Home Win)</option>
+            <option value="X">X (Draw)</option>
+            <option value="2">2 (Away Win)</option>
+            <option value="O25">Over 2.5 Goals</option>
+            <option value="U25">Under 2.5 Goals</option>
+            <option value="BTTS">BTTS — Yes</option>
+          </select>
         </div>
         <div class="input-group">
-          <label for="bookSpread">Book Home Spread</label>
-          <input type="number" id="bookSpread" step="0.5" inputmode="decimal" placeholder="-3.5" />
+          <label for="fBookOdds">Your Book's Odds</label>
+          <input type="number" id="fBookOdds" step="any" inputmode="decimal" placeholder="2.10" />
         </div>
       </div>
 
-      <div class="signal-box" id="totalSignalBox">
-        <div class="signal-title">Full-Time Total Edge</div>
-        <div class="signal-main" id="totalSignalMain">—</div>
-        <div class="signal-sub" id="totalSignalSub">Enter team averages &amp; book O/U line (target ≥ 4.5 pts edge)</div>
+      <div class="signal-box" id="fSignalBox">
+        <div class="signal-title">Football Value Check (Need ≥ +5.0% Edge)</div>
+        <div class="signal-main" id="fSignalMain">—</div>
+        <div class="signal-sub" id="fSignalSub">Enter last 5 scores per team &amp; your book's odds</div>
       </div>
+    </div>
 
-      <div class="signal-box" id="spreadSignalBox">
-        <div class="signal-title">Point Spread Edge (Home Handicap)</div>
-        <div class="signal-main" id="spreadSignalMain">—</div>
-        <div class="signal-sub" id="spreadSignalSub">Enter book home spread (e.g. -3.5 or +4.5; target ≥ 3.5 pts edge)</div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+    <!-- ACTIONS -->
+    <div class="card">
+      <div class="btn-row" style="margin-top: 0;">
+        <button type="button" class="btn btn-secondary" id="clearBtn">Clear Scores</button>
         <button type="button" class="btn btn-primary" id="saveBtn">Save Pick to Log</button>
       </div>
       <div class="status-msg" id="statusMsg"></div>
@@ -438,7 +570,7 @@
     <!-- SAVED PICKS LOG -->
     <div class="card">
       <div class="log-header">
-        <div class="section-title" style="margin-bottom: 0;">4. Saved Projections Log</div>
+        <div class="section-title" style="margin-bottom: 0;">4. Saved Picks History</div>
         <span class="badge" id="logCount">0 Saved</span>
       </div>
       <div id="logList"></div>
@@ -447,7 +579,8 @@
 
   <script>
     (function () {
-      var currentProjection = null;
+      var sport = "basketball";
+      var latestPick = null;
 
       function $(id) {
         return document.getElementById(id);
@@ -463,243 +596,116 @@
         }
       }
 
-      function readLogs() {
-        try {
-          var raw = localStorage.getItem("hoopsedge_logs");
-          var parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-          return [];
+      function buildRows(prefix, containerId) {
+        var container = $(containerId);
+        var html = "";
+        for (var i = 1; i <= 5; i++) {
+          html +=
+            '<div class="score-row">' +
+              '<span class="game-tag">G' + i + '</span>' +
+              '<input type="number" class="score-input" id="' + prefix + 'For' + i + '" inputmode="numeric" placeholder="Team" />' +
+              '<span class="dash">-</span>' +
+              '<input type="number" class="score-input" id="' + prefix + 'Ag' + i + '" inputmode="numeric" placeholder="Opp" />' +
+              '<label class="ot-toggle" id="' + prefix + 'OtWrap' + i + '">' +
+                '<input type="checkbox" id="' + prefix + 'Ot' + i + '" /> OT' +
+              '</label>' +
+            '</div>';
         }
+        container.innerHTML = html;
       }
 
-      function writeLogs(logs) {
-        try {
-          localStorage.setItem("hoopsedge_logs", JSON.stringify(logs));
-        } catch (e) {
-          setStatus("Could not save to browser storage.");
+      buildRows("h", "homeRows");
+      buildRows("a", "awayRows");
+
+      function setSport(nextSport) {
+        sport = nextSport;
+        var isBasket = (sport === "basketball");
+        $("tabBasket").classList.toggle("active", isBasket);
+        $("tabFooty").classList.toggle("active", !isBasket);
+        $("basketPanel").classList.toggle("hidden", !isBasket);
+        $("footyPanel").classList.toggle("hidden", isBasket);
+
+        for (var i = 1; i <= 5; i++) {
+          $("hOtWrap" + i).classList.toggle("hidden", !isBasket);
+          $("aOtWrap" + i).classList.toggle("hidden", !isBasket);
         }
+        calculate();
+      }
+
+      function getTeamStats(prefix) {
+        var sumFor = 0;
+        var sumAg = 0;
+        var count = 0;
+        var otPenalty = (sport === "basketball") ? 10 : 0;
+
+        for (var i = 1; i <= 5; i++) {
+          var fRaw = $(prefix + "For" + i).value;
+          var aRaw = $(prefix + "Ag" + i).value;
+          if (fRaw === "" || aRaw === "") continue;
+
+          var f = parseFloat(fRaw);
+          var a = parseFloat(aRaw);
+          if (isNaN(f) || isNaN(a) || f < 0 || a < 0) continue;
+
+          if (sport === "basketball" && $(prefix + "Ot" + i).checked) {
+            f = Math.max(0, f - otPenalty);
+            a = Math.max(0, a - otPenalty);
+          }
+
+          sumFor += f;
+          sumAg += a;
+          count++;
+        }
+
+        return {
+          count: count,
+          avgFor: count > 0 ? (sumFor / count) : null,
+          avgAg: count > 0 ? (sumAg / count) : null
+        };
       }
 
       function formatSpread(homeMargin) {
-        // If home is projected to win by 4.5, betting spread is -4.5
         var spread = -homeMargin;
         if (Math.abs(spread) < 0.05) return "PK (0.0)";
         return (spread > 0 ? "+" : "") + spread.toFixed(1);
       }
 
+      function poissonPmf(k, lambda) {
+        var fact = 1;
+        for (var i = 2; i <= k; i++) fact *= i;
+        return (Math.pow(lambda, k) * Math.exp(-lambda)) / fact;
+      }
+
       function calculate() {
-        var hSF = parseFloat($("hSeasonFor").value);
-        var hSA = parseFloat($("hSeasonAg").value);
-        var h5F = parseFloat($("hL5For").value);
-        var h5A = parseFloat($("hL5Ag").value);
+        var h = getTeamStats("h");
+        var a = getTeamStats("a");
 
-        var aSF = parseFloat($("aSeasonFor").value);
-        var aSA = parseFloat($("aSeasonAg").value);
-        var a5F = parseFloat($("aL5For").value);
-        var a5A = parseFloat($("aL5Ag").value);
+        $("hCount").textContent = h.count + "/5";
+        $("hAvgFor").textContent = h.avgFor !== null ? h.avgFor.toFixed(1) : "—";
+        $("hAvgAg").textContent = h.avgAg !== null ? h.avgAg.toFixed(1) : "—";
 
-        var homeEdge = parseFloat($("homeEdge").value);
-        if (isNaN(homeEdge)) homeEdge = 2.5;
-        var w5 = parseFloat($("formWeight").value) || 0.40;
-        var wS = 1 - w5;
-
-        var allValid = [hSF, hSA, h5F, h5A, aSF, aSA, a5F, a5A].every(function (v) {
-          return !isNaN(v) && v > 0;
-        });
-
-        var totalBox = $("totalSignalBox");
-        var spreadBox = $("spreadSignalBox");
-
-        if (!allValid) {
-          $("projScore").textContent = "—";
-          $("projTotal").textContent = "—";
-          $("projSpread").textContent = "—";
-          totalBox.className = "signal-box";
-          $("totalSignalMain").textContent = "—";
-          $("totalSignalSub").textContent = "Enter all 8 team averages above";
-          spreadBox.className = "signal-box";
-          $("spreadSignalMain").textContent = "—";
-          $("spreadSignalSub").textContent = "Enter book home spread (e.g. -3.5 or +4.5)";
-          currentProjection = null;
-          return;
-        }
-
-        // Blended Offensive & Defensive Ratings (Points/Game)
-        var hOff = (hSF * wS) + (h5F * w5);
-        var hDef = (hSA * wS) + (h5A * w5);
-        var aOff = (aSF * wS) + (a5F * w5);
-        var aDef = (aSA * wS) + (a5A * w5);
-
-        // Projected Points with split Home Court Advantage
-        var projHomePts = ((hOff + aDef) / 2) + (homeEdge / 2);
-        var projAwayPts = ((aOff + hDef) / 2) - (homeEdge / 2);
-
-        var projTotal = projHomePts + projAwayPts;
-        var projHomeMargin = projHomePts - projAwayPts; // Positive = Home wins
-        var modelHomeSpread = -projHomeMargin; // Standard betting line convention (- = Home fav)
+        $("aCount").textContent = a.count + "/5";
+        $("aAvgFor").textContent = a.avgFor !== null ? a.avgFor.toFixed(1) : "—";
+        $("aAvgAg").textContent = a.avgAg !== null ? a.avgAg.toFixed(1) : "—";
 
         var homeLabel = $("homeName").value.trim() || "Home";
         var awayLabel = $("awayName").value.trim() || "Away";
+        var ready = (h.count >= 3 && a.count >= 3);
 
-        $("projScore").textContent = projHomePts.toFixed(1) + "-" + projAwayPts.toFixed(1);
-        $("projTotal").textContent = projTotal.toFixed(1);
-        $("projSpread").textContent = formatSpread(projHomeMargin);
+        if (sport === "basketball") {
+          var tBox = $("bTotalBox");
+          var sBox = $("bSpreadBox");
 
-        // 1. Total Comparison
-        var bookTotal = parseFloat($("bookTotal").value);
-        var totalSummary = "Total " + projTotal.toFixed(1);
-
-        if (!isNaN(bookTotal) && bookTotal > 0) {
-          var totalDiff = projTotal - bookTotal; // Positive = Model higher -> OVER
-          var absTotalDiff = Math.abs(totalDiff);
-          var totalSide = totalDiff >= 0 ? ("OVER " + bookTotal) : ("UNDER " + bookTotal);
-
-          if (absTotalDiff >= 4.5) {
-            totalBox.className = "signal-box strong";
-            $("totalSignalMain").textContent = "PLAY " + totalSide + " (+" + absTotalDiff.toFixed(1) + " pts edge)";
-            $("totalSignalSub").textContent = "Model: " + projTotal.toFixed(1) + " vs Book: " + bookTotal + " — clears 4.5-pt threshold";
-            totalSummary = totalSide + " (+" + absTotalDiff.toFixed(1) + ")";
-          } else if (absTotalDiff >= 2.5) {
-            totalBox.className = "signal-box lean";
-            $("totalSignalMain").textContent = "LEAN " + totalSide + " (+" + absTotalDiff.toFixed(1) + " pts)";
-            $("totalSignalSub").textContent = "Model: " + projTotal.toFixed(1) + " vs Book: " + bookTotal + " — below 4.5-pt strong threshold";
-            totalSummary = "Lean " + totalSide;
-          } else {
-            totalBox.className = "signal-box";
-            $("totalSignalMain").textContent = "PASS — Line Accurate (" + absTotalDiff.toFixed(1) + " pts diff)";
-            $("totalSignalSub").textContent = "Model: " + projTotal.toFixed(1) + " vs Book: " + bookTotal;
-          }
-        } else {
-          totalBox.className = "signal-box";
-          $("totalSignalMain").textContent = "Model Total: " + projTotal.toFixed(1);
-          $("totalSignalSub").textContent = "Enter your book's O/U line to measure edge";
-        }
-
-        // 2. Spread Comparison
-        // Cover margin for Home = projHomeMargin + bookHomeSpread
-        // Example: Home projected to win by 7.0 (+7.0), Book Home Spread is -3.5 -> Home covers by +3.5 pts
-        var bookSpread = parseFloat($("bookSpread").value);
-        var spreadSummary = "Spread " + formatSpread(projHomeMargin);
-
-        if (!isNaN(bookSpread)) {
-          var homeCoverEdge = projHomeMargin + bookSpread;
-          var absSpreadEdge = Math.abs(homeCoverEdge);
-          var awayBookSpread = -bookSpread;
-          var awaySpreadStr = (awayBookSpread > 0 ? "+" : "") + awayBookSpread.toFixed(1);
-          var homeSpreadStr = (bookSpread > 0 ? "+" : "") + bookSpread.toFixed(1);
-
-          var pickSide = homeCoverEdge >= 0
-            ? (homeLabel + " " + homeSpreadStr)
-            : (awayLabel + " " + awaySpreadStr);
-
-          if (absSpreadEdge >= 3.5) {
-            spreadBox.className = "signal-box strong";
-            $("spreadSignalMain").textContent = "PLAY " + pickSide + " (+" + absSpreadEdge.toFixed(1) + " pts edge)";
-            $("spreadSignalSub").textContent = "Model Home Line: " + formatSpread(projHomeMargin) + " vs Book: " + homeSpreadStr;
-            spreadSummary = pickSide + " (+" + absSpreadEdge.toFixed(1) + ")";
-          } else if (absSpreadEdge >= 2.0) {
-            spreadBox.className = "signal-box lean";
-            $("spreadSignalMain").textContent = "LEAN " + pickSide + " (+" + absSpreadEdge.toFixed(1) + " pts)";
-            $("spreadSignalSub").textContent = "Model Home Line: " + formatSpread(projHomeMargin) + " vs Book: " + homeSpreadStr;
-            spreadSummary = "Lean " + pickSide;
-          } else {
-            spreadBox.className = "signal-box";
-            $("spreadSignalMain").textContent = "PASS — Spread Accurate (" + absSpreadEdge.toFixed(1) + " pts diff)";
-            $("spreadSignalSub").textContent = "Model Home Line: " + formatSpread(projHomeMargin) + " vs Book: " + homeSpreadStr;
-          }
-        } else {
-          spreadBox.className = "signal-box";
-          $("spreadSignalMain").textContent = "Model Home Line: " + formatSpread(projHomeMargin);
-          $("spreadSignalSub").textContent = "Enter book home spread (e.g. -3.5 or +4.5)";
-        }
-
-        currentProjection = {
-          matchup: homeLabel + " vs " + awayLabel,
-          projScore: projHomePts.toFixed(1) + "-" + projAwayPts.toFixed(1),
-          totalSummary: totalSummary,
-          spreadSummary: spreadSummary
-        };
-      }
-
-      function clearInputs() {
-        var ids = ["homeName", "awayName", "hSeasonFor", "hSeasonAg", "hL5For", "hL5Ag", "aSeasonFor", "aSeasonAg", "aL5For", "aL5Ag", "bookTotal", "bookSpread"];
-        for (var i = 0; i < ids.length; i++) {
-          $(ids[i]).value = "";
-        }
-        calculate();
-        setStatus("Cleared.");
-      }
-
-      function savePick() {
-        if (!currentProjection) {
-          setStatus("Enter all 8 team stats first.");
-          return;
-        }
-        var logs = readLogs();
-        logs.unshift({
-          id: Date.now(),
-          matchup: currentProjection.matchup,
-          projScore: currentProjection.projScore,
-          totalSummary: currentProjection.totalSummary,
-          spreadSummary: currentProjection.spreadSummary,
-          date: new Date().toLocaleDateString([], { month: "short", day: "numeric" })
-        });
-        writeLogs(logs);
-        renderLogs();
-        setStatus("Saved to log.");
-      }
-
-      window.deleteLog = function (id) {
-        var logs = readLogs().filter(function (x) { return x.id !== id; });
-        writeLogs(logs);
-        renderLogs();
-      };
-
-      function renderLogs() {
-        var logs = readLogs();
-        var listEl = $("logList");
-        $("logCount").textContent = logs.length + " Saved";
-
-        if (logs.length === 0) {
-          listEl.innerHTML = '<p style="font-size: 0.82rem; color: var(--text-muted);">No saved projections yet. Enter team stats and tap Save Pick to Log.</p>';
-          return;
-        }
-
-        listEl.innerHTML = logs.map(function (item) {
-          return (
-            '<div class="log-item">' +
-              '<div class="log-top">' +
-                '<span>' + item.matchup + ' (' + item.date + ')</span>' +
-                '<span class="pill-pos">Proj ' + item.projScore + '</span>' +
-              '</div>' +
-              '<div class="log-sub">' +
-                '<span>O/U: <strong>' + item.totalSummary + '</strong></span>' +
-                '<span>Spread: <strong>' + item.spreadSummary + '</strong></span>' +
-                '<button type="button" class="del-btn" onclick="deleteLog(' + item.id + ')" title="Delete">✕</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("");
-      }
-
-      var inputs = [
-        "homeName", "awayName",
-        "hSeasonFor", "hSeasonAg", "hL5For", "hL5Ag",
-        "aSeasonFor", "aSeasonAg", "aL5For", "aL5Ag",
-        "homeEdge", "formWeight", "bookTotal", "bookSpread"
-      ];
-      for (var i = 0; i < inputs.length; i++) {
-        $(inputs[i]).addEventListener("input", calculate);
-        $(inputs[i]).addEventListener("change", calculate);
-      }
-
-      $("clearBtn").addEventListener("click", clearInputs);
-      $("saveBtn").addEventListener("click", savePick);
-
-      renderLogs();
-      calculate();
-    })();
-  </script>
-</body>
-</html>
+          if (!ready) {
+            $("bProjScore").textContent = "—";
+            $("bHalfTotal").textContent = "1H: —";
+            $("bModelTotal").textContent = "—";
+            $("bModelSpread").textContent = "—";
+            tBox.className = "signal-box";
+            $("bTotalMain").textContent = "—";
+            $("bTotalSub").textContent = "Enter at least 3 recent games per team & book total";
+            sBox.className = "signal-box";
+            $("bSpreadMain").textContent = "—";
+            $("bSpreadSub").textContent = "Enter book home spread (e.g. -3.5 or +4.5)";
+            latestPick = null;
+            re
