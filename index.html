@@ -694,4 +694,140 @@
         currentCalc = {
           sideLabel: sideLabel,
           softOdds: softOdds,
-          cleanEvPct: parseFl
+          cleanEvPct: parseFloat(cleanEvPct.toFixed(2)),
+          multFair: parseFloat(multFair.toFixed(3)),
+          powFair: parseFloat(powFair.toFixed(3)),
+          multEvPct: parseFloat(multEvPct.toFixed(2)),
+          powEvPct: parseFloat(powEvPct.toFixed(2))
+        };
+      }
+
+      function clearInputs() {
+        var ids = ["sharpA2", "sharpB2", "sharp1", "sharpX", "sharp2", "softOdds", "fixtureNote"];
+        for (var i = 0; i < ids.length; i++) {
+          $(ids[i]).value = "";
+        }
+        calculate();
+        setStatus("Inputs cleared.");
+      }
+
+      function saveBet() {
+        if (!currentCalc) {
+          setStatus("Enter valid sharp odds (>1) and your book's odds (>1) first.");
+          return;
+        }
+        var noteInput = $("fixtureNote").value.trim();
+        var note = noteInput || (currentCalc.sideLabel + " Pick");
+        var logs = readLogs();
+        logs.unshift({
+          id: Date.now(),
+          note: note,
+          takenOdds: currentCalc.softOdds,
+          cleanEvPct: currentCalc.cleanEvPct,
+          multFair: currentCalc.multFair,
+          powFair: currentCalc.powFair,
+          multEvPct: currentCalc.multEvPct,
+          powEvPct: currentCalc.powEvPct,
+          closingOdds: null,
+          date: new Date().toLocaleDateString([], { month: "short", day: "numeric" })
+        });
+        writeLogs(logs);
+        $("fixtureNote").value = "";
+        renderLogs();
+        setStatus("Saved to CLV Log.");
+      }
+
+      window.updateClosing = function (id, val) {
+        var closing = parseFloat(val);
+        var logs = readLogs();
+        for (var i = 0; i < logs.length; i++) {
+          if (logs[i].id === id) {
+            logs[i].closingOdds = (closing > 1) ? closing : null;
+            break;
+          }
+        }
+        writeLogs(logs);
+        renderLogs();
+      };
+
+      window.deleteLog = function (id) {
+        var logs = readLogs().filter(function (x) { return x.id !== id; });
+        writeLogs(logs);
+        renderLogs();
+      };
+
+      function renderLogs() {
+        var logs = readLogs();
+        var listEl = $("logList");
+        var summaryEl = $("clvSummary");
+
+        if (logs.length === 0) {
+          summaryEl.textContent = "0 Bets";
+          listEl.innerHTML = '<p style="font-size: 0.82rem; color: var(--text-muted);">No saved bets yet. Save +EV picks above and enter closing odds at kickoff/tip-off to verify your edge.</p>';
+          return;
+        }
+
+        var clvBeatCount = 0;
+        var closedCount = 0;
+
+        listEl.innerHTML = logs.map(function (item) {
+          var closeVal = (item.closingOdds && item.closingOdds > 1) ? item.closingOdds : "";
+          var clvHtml = '<span>Close: <input class="clv-input" type="number" step="any" inputmode="decimal" placeholder="Odds" value="' + closeVal + '" onchange="updateClosing(' + item.id + ', this.value)" /></span>';
+
+          if (item.closingOdds && item.closingOdds > 1) {
+            closedCount++;
+            var clvPct = ((item.takenOdds / item.closingOdds) - 1) * 100;
+            if (clvPct > 0) clvBeatCount++;
+            var cls = clvPct >= 0 ? "pill-pos" : "pill-neg";
+            clvHtml += '<span class="' + cls + '">CLV: ' + fmtPct(clvPct) + '</span>';
+          } else {
+            clvHtml += '<span>CLV: Pending</span>';
+          }
+
+          var cEv = (typeof item.cleanEvPct === "number")
+            ? item.cleanEvPct
+            : Math.min(item.multEvPct || 0, item.powEvPct || 0);
+          var cCls = cEv > 0 ? "pill-pos" : "pill-neg";
+
+          return (
+            '<div class="log-item">' +
+              '<div class="log-top">' +
+                '<span>' + item.note + ' (' + (item.date || "") + ')</span>' +
+                '<span class="' + cCls + '">Clean ' + fmtPct(cEv) + '</span>' +
+              '</div>' +
+              '<div class="log-sub">' +
+                '<span>Bet: <strong>' + item.takenOdds + '</strong></span>' +
+                clvHtml +
+                '<button type="button" class="del-btn" onclick="deleteLog(' + item.id + ')" title="Delete">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        summaryEl.textContent = closedCount > 0
+          ? (clvBeatCount + "/" + closedCount + " Beat Close")
+          : (logs.length + " Saved");
+      }
+
+      $("tab2Way").addEventListener("click", function () { setMarketType(2); });
+      $("tab3Way").addEventListener("click", function () { setMarketType(3); });
+      $("clearBtn").addEventListener("click", clearInputs);
+      $("saveBtn").addEventListener("click", saveBet);
+
+      var calcInputs = ["sharpA2", "sharpB2", "sharp1", "sharpX", "sharp2", "targetSide", "softOdds", "bankroll", "kellyFrac"];
+      for (var i = 0; i < calcInputs.length; i++) {
+        $(calcInputs[i]).addEventListener("input", calculate);
+        $(calcInputs[i]).addEventListener("change", calculate);
+      }
+
+      try {
+        var savedBankroll = localStorage.getItem("sharpev_bankroll");
+        if (savedBankroll) $("bankroll").value = savedBankroll;
+      } catch (e) {}
+
+      renderLogs();
+      calculate();
+    })();
+  </script>
+</body>
+</html>
