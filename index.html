@@ -19,8 +19,6 @@
       --pos-bg: #dcfce7;
       --neg: #b91c1c;
       --neg-bg: #fee2e2;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
@@ -38,8 +36,6 @@
         --pos-bg: rgba(22, 101, 52, 0.35);
         --neg: #f87171;
         --neg-bg: rgba(153, 27, 27, 0.35);
-        --warn: #fbbf24;
-        --warn-bg: rgba(146, 64, 14, 0.35);
         --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
       }
     }
@@ -188,50 +184,67 @@
       border-top: 1px dashed var(--border);
     }
 
-    .result-grid {
+    .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 10px;
     }
 
-    .stat-box {
+    .method-card {
       background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 10px;
-      border-radius: 9px;
-      text-align: center;
     }
 
-    .stat-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .stat-val {
-      font-size: 1.15rem;
+    .method-title {
+      font-size: 0.78rem;
       font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .ev-banner {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 9px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 1rem;
-      background: var(--surface-alt);
+    .method-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
       color: var(--text-muted);
     }
 
-    .ev-banner.positive {
+    .method-row strong {
+      color: var(--text);
+    }
+
+    .ev-pill {
+      margin-top: 8px;
+      padding: 7px 8px;
+      border-radius: 7px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .ev-pill.positive {
       background: var(--pos-bg);
       color: var(--pos);
     }
 
-    .ev-banner.negative {
+    .ev-pill.negative {
       background: var(--neg-bg);
       color: var(--neg);
+    }
+
+    .stake-note {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
     }
 
     .btn-row {
@@ -293,6 +306,7 @@
       font-size: 0.78rem;
       color: var(--text-muted);
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .clv-input {
@@ -326,7 +340,7 @@
   <div class="container">
     <header>
       <h1>SharpEV Scanner</h1>
-      <span class="badge">Auto System Theme</span>
+      <span class="badge">Mult + Power</span>
     </header>
 
     <div class="card">
@@ -350,26 +364,26 @@
       <div id="inputs3Way" class="grid-3 hidden">
         <div class="input-group">
           <label for="sharp1">1 (Home)</label>
-          <input type="number" id="sharp1" step="0.001" placeholder="2.10" oninput="calculate()" />
+          <input type="number" id="sharp1" step="0.001" placeholder="2.15" oninput="calculate()" />
         </div>
         <div class="input-group">
           <label for="sharpX">X (Draw)</label>
-          <input type="number" id="sharpX" step="0.001" placeholder="3.40" oninput="calculate()" />
+          <input type="number" id="sharpX" step="0.001" placeholder="3.45" oninput="calculate()" />
         </div>
         <div class="input-group">
           <label for="sharp2">2 (Away)</label>
-          <input type="number" id="sharp2" step="0.001" placeholder="3.60" oninput="calculate()" />
+          <input type="number" id="sharp2" step="0.001" placeholder="3.50" oninput="calculate()" />
         </div>
       </div>
 
       <div class="meta-bar">
         <span>Sharp Vig: <strong id="vigDisplay">—</strong></span>
-        <span>Method: <strong>Multiplicative</strong></span>
+        <span>Power Exp (k): <strong id="kDisplay">—</strong></span>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title">2. Target Bookmaker & Selection</div>
+      <div class="section-title">2. Target Bookmaker & Side-by-Side Devig</div>
       <div class="grid-2">
         <div class="input-group">
           <label for="targetSide">Target Outcome</label>
@@ -380,7 +394,7 @@
         </div>
         <div class="input-group">
           <label for="softOdds">Your Book's Odds</label>
-          <input type="number" id="softOdds" step="0.001" placeholder="2.05" oninput="calculate()" />
+          <input type="number" id="softOdds" step="0.001" placeholder="2.04" oninput="calculate()" />
         </div>
       </div>
 
@@ -399,22 +413,27 @@
         </div>
       </div>
 
-      <div class="result-grid">
-        <div class="stat-box">
-          <div class="stat-label">True Probability</div>
-          <div class="stat-val" id="trueProbDisplay">—</div>
+      <div class="compare-grid">
+        <div class="method-card">
+          <div class="method-title"><span>Multiplicative</span></div>
+          <div class="method-row"><span>True Prob</span><strong id="multProb">—</strong></div>
+          <div class="method-row"><span>Fair Odds</span><strong id="multFair">—</strong></div>
+          <div class="ev-pill" id="multEv">EV: —</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Fair No-Vig Odds</div>
-          <div class="stat-val" id="fairOddsDisplay">—</div>
+
+        <div class="method-card">
+          <div class="method-title"><span>Power</span></div>
+          <div class="method-row"><span>True Prob</span><strong id="powProb">—</strong></div>
+          <div class="method-row"><span>Fair Odds</span><strong id="powFair">—</strong></div>
+          <div class="ev-pill" id="powEv">EV: —</div>
         </div>
       </div>
 
-      <div class="ev-banner" id="evBanner">Enter sharp & target odds</div>
+      <div class="stake-note" id="stakeSummary">Enter sharp & target odds to compare both devig methods</div>
 
       <div class="input-group" style="margin-top: 10px;">
         <label for="fixtureNote">Fixture / Line Note (for CLV Log)</label>
-        <input type="text" id="fixtureNote" placeholder="e.g. Lakers O224.5 @ 2.05" style="font-weight: 400; font-size: 0.9rem;" />
+        <input type="text" id="fixtureNote" placeholder="e.g. Bulls O218.5 @ 2.04" style="font-weight: 400; font-size: 0.9rem;" />
       </div>
 
       <div class="btn-row">
@@ -438,7 +457,6 @@
     let marketType = 2;
     let currentCalc = null;
 
-    // Load saved bankroll & logs
     window.addEventListener("DOMContentLoaded", () => {
       const savedBankroll = localStorage.getItem("sharpev_bankroll");
       if (savedBankroll) document.getElementById("bankroll").value = savedBankroll;
@@ -468,6 +486,33 @@
       calculate();
     }
 
+    // Solve sum(q_i ^ k) = 1 using bisection
+    function solvePowerExponent(impliedProbs) {
+      let low = 0.05;
+      let high = 6.0;
+      for (let i = 0; i < 80; i++) {
+        const mid = (low + high) / 2;
+        const sum = impliedProbs.reduce((acc, q) => acc + Math.pow(q, mid), 0);
+        if (sum > 1) {
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+      return (low + high) / 2;
+    }
+
+    function formatEvBadge(el, evPct) {
+      el.classList.remove("positive", "negative");
+      if (evPct > 0) {
+        el.classList.add("positive");
+        el.textContent = `+${evPct.toFixed(2)}% EV`;
+      } else {
+        el.classList.add("negative");
+        el.textContent = `${evPct.toFixed(2)}% EV`;
+      }
+    }
+
     function calculate() {
       let sharpOdds = [];
       if (marketType === 2) {
@@ -482,32 +527,52 @@
       }
 
       const vigEl = document.getElementById("vigDisplay");
-      const trueProbEl = document.getElementById("trueProbDisplay");
-      const fairOddsEl = document.getElementById("fairOddsDisplay");
-      const evBanner = document.getElementById("evBanner");
+      const kEl = document.getElementById("kDisplay");
+      const multProbEl = document.getElementById("multProb");
+      const multFairEl = document.getElementById("multFair");
+      const multEvEl = document.getElementById("multEv");
+      const powProbEl = document.getElementById("powProb");
+      const powFairEl = document.getElementById("powFair");
+      const powEvEl = document.getElementById("powEv");
+      const stakeSummaryEl = document.getElementById("stakeSummary");
 
       if (sharpOdds.length === 0) {
         vigEl.textContent = "—";
-        trueProbEl.textContent = "—";
-        fairOddsEl.textContent = "—";
-        evBanner.className = "ev-banner";
-        evBanner.textContent = "Enter sharp & target odds";
+        kEl.textContent = "—";
+        multProbEl.textContent = "—";
+        multFairEl.textContent = "—";
+        multEvEl.className = "ev-pill";
+        multEvEl.textContent = "EV: —";
+        powProbEl.textContent = "—";
+        powFairEl.textContent = "—";
+        powEvEl.className = "ev-pill";
+        powEvEl.textContent = "EV: —";
+        stakeSummaryEl.textContent = "Enter sharp & target odds to compare both devig methods";
         currentCalc = null;
         return;
       }
 
-      // Implied probabilities & Multiplicative Devig
       const impliedProbs = sharpOdds.map(o => 1 / o);
       const totalImplied = impliedProbs.reduce((sum, p) => sum + p, 0);
       const vig = (totalImplied - 1) * 100;
       vigEl.textContent = vig.toFixed(2) + "%";
 
       const targetIdx = parseInt(document.getElementById("targetSide").value, 10);
-      const trueProb = impliedProbs[targetIdx] / totalImplied;
-      const fairOdds = 1 / trueProb;
 
-      trueProbEl.textContent = (trueProb * 100).toFixed(2) + "%";
-      fairOddsEl.textContent = fairOdds.toFixed(3);
+      // 1. Multiplicative
+      const multProb = impliedProbs[targetIdx] / totalImplied;
+      const multFair = 1 / multProb;
+
+      // 2. Power
+      const k = solvePowerExponent(impliedProbs);
+      const powProb = Math.pow(impliedProbs[targetIdx], k);
+      const powFair = 1 / powProb;
+
+      kEl.textContent = k.toFixed(4);
+      multProbEl.textContent = (multProb * 100).toFixed(2) + "%";
+      multFairEl.textContent = multFair.toFixed(3);
+      powProbEl.textContent = (powProb * 100).toFixed(2) + "%";
+      powFairEl.textContent = powFair.toFixed(3);
 
       const softOdds = parseFloat(document.getElementById("softOdds").value);
       const bankroll = parseFloat(document.getElementById("bankroll").value);
@@ -518,36 +583,49 @@
       }
 
       if (!(softOdds > 1)) {
-        evBanner.className = "ev-banner";
-        evBanner.textContent = `Fair Odds: ${fairOdds.toFixed(3)} — Enter your book's odds`;
+        multEvEl.className = "ev-pill";
+        multEvEl.textContent = "Enter book odds";
+        powEvEl.className = "ev-pill";
+        powEvEl.textContent = "Enter book odds";
+        stakeSummaryEl.textContent = `Fair Odds — Mult: ${multFair.toFixed(3)} | Power: ${powFair.toFixed(3)}`;
         currentCalc = null;
         return;
       }
 
-      const ev = (trueProb * softOdds) - 1;
-      const evPct = ev * 100;
+      const multEv = (multProb * softOdds) - 1;
+      const multEvPct = multEv * 100;
 
-      // Kelly Criterion: f* = (bp - q) / b = (p * odds - 1) / (odds - 1)
-      const fullKelly = ev / (softOdds - 1);
+      const powEv = (powProb * softOdds) - 1;
+      const powEvPct = powEv * 100;
+
+      formatEvBadge(multEvEl, multEvPct);
+      formatEvBadge(powEvEl, powEvPct);
+
+      // Conservative Kelly uses the lower EV (higher fair odds threshold) between the two methods
+      const conservativeEv = Math.min(multEv, powEv);
+      const conservativeEvPct = conservativeEv * 100;
+      const fullKelly = conservativeEv / (softOdds - 1);
       const recKellyPct = Math.max(0, fullKelly * kellyFrac * 100);
-      const stakeAmt = (!isNaN(bankroll) && bankroll > 0 && ev > 0)
+      const stakeAmt = (!isNaN(bankroll) && bankroll > 0 && conservativeEv > 0)
         ? ` (${((recKellyPct / 100) * bankroll).toFixed(0)})`
         : "";
 
-      if (ev > 0) {
-        evBanner.className = "ev-banner positive";
-        evBanner.textContent = `+${evPct.toFixed(2)}% EV  |  Stake: ${recKellyPct.toFixed(2)}%${stakeAmt}`;
+      if (conservativeEv > 0) {
+        stakeSummaryEl.textContent = `Conservative Stake (${kellyFrac}x): ${recKellyPct.toFixed(2)}%${stakeAmt}  |  Both methods +EV`;
+      } else if (multEv > 0 || powEv > 0) {
+        stakeSummaryEl.textContent = `Mixed Edge (${conservativeEvPct.toFixed(2)}% conservative EV) — borderline / thin edge`;
       } else {
-        evBanner.className = "ev-banner negative";
-        evBanner.textContent = `${evPct.toFixed(2)}% EV (No Edge)`;
+        stakeSummaryEl.textContent = `No Edge under either Multiplicative or Power devigging`;
       }
 
       const sideLabel = document.getElementById("targetSide").selectedOptions[0].text;
       currentCalc = {
         sideLabel,
         softOdds,
-        fairOdds: parseFloat(fairOdds.toFixed(3)),
-        evPct: parseFloat(evPct.toFixed(2))
+        multFair: parseFloat(multFair.toFixed(3)),
+        powFair: parseFloat(powFair.toFixed(3)),
+        multEvPct: parseFloat(multEvPct.toFixed(2)),
+        powEvPct: parseFloat(powEvPct.toFixed(2))
       };
     }
 
@@ -569,8 +647,10 @@
         id: Date.now(),
         note,
         takenOdds: currentCalc.softOdds,
-        fairOdds: currentCalc.fairOdds,
-        evPct: currentCalc.evPct,
+        multFair: currentCalc.multFair,
+        powFair: currentCalc.powFair,
+        multEvPct: currentCalc.multEvPct,
+        powEvPct: currentCalc.powEvPct,
         closingOdds: null,
         date: new Date().toLocaleDateString([], { month: "short", day: "numeric" })
       });
@@ -585,65 +665,4 @@
       const item = logs.find(x => x.id === id);
       if (item) {
         item.closingOdds = closing > 1 ? closing : null;
-        localStorage.setItem("sharpev_logs", JSON.stringify(logs));
-        renderLogs();
-      }
-    }
-
-    function deleteLog(id) {
-      const logs = JSON.parse(localStorage.getItem("sharpev_logs") || "[]").filter(x => x.id !== id);
-      localStorage.setItem("sharpev_logs", JSON.stringify(logs));
-      renderLogs();
-    }
-
-    function renderLogs() {
-      const logs = JSON.parse(localStorage.getItem("sharpev_logs") || "[]");
-      const listEl = document.getElementById("logList");
-      const summaryEl = document.getElementById("clvSummary");
-
-      if (logs.length === 0) {
-        summaryEl.textContent = "0 Bets";
-        listEl.innerHTML = `<p style="font-size: 0.82rem; color: var(--text-muted);">No saved bets yet. Save +EV picks above and enter closing odds at kickoff/tip-off to verify your edge.</p>`;
-        return;
-      }
-
-      let clvBeatCount = 0;
-      let closedCount = 0;
-
-      listEl.innerHTML = logs.map(item => {
-        let clvHtml = `<span>Close: <input class="clv-input" type="number" step="0.001" placeholder="Odds" value="${item.closingOdds || ""}" onchange="updateClosing(${item.id}, this.value)" /></span>`;
-        if (item.closingOdds && item.closingOdds > 1) {
-          closedCount++;
-          const clvPct = ((item.takenOdds / item.closingOdds) - 1) * 100;
-          if (clvPct > 0) clvBeatCount++;
-          const cls = clvPct >= 0 ? "pill-pos" : "pill-neg";
-          const sign = clvPct >= 0 ? "+" : "";
-          clvHtml += `<span class="${cls}">CLV: ${sign}${clvPct.toFixed(2)}%</span>`;
-        } else {
-          clvHtml += `<span>CLV: Pending</span>`;
-        }
-
-        const evSign = item.evPct >= 0 ? "+" : "";
-        return `
-          <div class="log-item">
-            <div class="log-top">
-              <span>${item.note} (${item.date})</span>
-              <span class="${item.evPct >= 0 ? "pill-pos" : "pill-neg"}">${evSign}${item.evPct}% EV</span>
-            </div>
-            <div class="log-sub">
-              <span>Bet: <strong>${item.takenOdds}</strong> (Fair ${item.fairOdds})</span>
-              ${clvHtml}
-              <button class="del-btn" onclick="deleteLog(${item.id})" title="Delete">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      summaryEl.textContent = closedCount > 0
-        ? `${clvBeatCount}/${closedCount} Beat Close`
-        : `${logs.length} Saved`;
-    }
-  </script>
-</body>
-  </html>
-        
+        localSto
