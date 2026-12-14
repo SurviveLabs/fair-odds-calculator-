@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light dark" />
+  <title>SharpEV — Devig & +EV Scanner</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #eef1f5;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --pos: #15803d;
+      --pos-bg: #dcfce7;
+      --neg: #b91c1c;
+      --neg-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --surface: #181b21;
+        --surface-alt: #22262f;
+        --text: #f3f4f6;
+        --text-muted: #9ca3af;
+        --border: #2e3440;
+        --primary: #3b82f6;
+        --primary-text: #ffffff;
+        --pos: #4ade80;
+        --pos-bg: rgba(22, 101, 52, 0.35);
+        --neg: #f87171;
+        --neg-bg: rgba(153, 27, 27, 0.35);
+        --warn: #fbbf24;
+        --warn-bg: rgba(146, 64, 14, 0.35);
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      padding-bottom: 48px;
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      padding: 10px;
+      border-radius: 9px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .ev-banner {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 9px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .ev-banner.positive {
+      background: var(--pos-bg);
+      color: var(--pos);
+    }
+
+    .ev-banner.negative {
+      background: var(--neg-bg);
+      color: var(--neg);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button.btn {
+      padding: 11px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .log-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.85rem;
+    }
+
+    .log-item:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .log-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    .clv-input {
+      width: 78px;
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .pill-pos {
+      color: var(--pos);
+      font-weight: 700;
+    }
+
+    .pill-neg {
+      color: var(--neg);
+      font-weight: 700;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SharpEV Scanner</h1>
+      <span class="badge">Auto System Theme</span>
+    </header>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab2Way" onclick="setMarketType(2)">2-Way (Totals / Spread)</button>
+        <button class="tab-btn" id="tab3Way" onclick="setMarketType(3)">3-Way (1X2 Football)</button>
+      </div>
+
+      <div class="section-title">1. Sharp Book Odds (e.g. Pinnacle)</div>
+      <div id="inputs2Way" class="grid-2">
+        <div class="input-group">
+          <label for="sharpA2">Side A (Over / Home)</label>
+          <input type="number" id="sharpA2" step="0.001" placeholder="1.91" oninput="calculate()" />
+        </div>
+        <div class="input-group">
+          <label for="sharpB2">Side B (Under / Away)</label>
+          <input type="number" id="sharpB2" step="0.001" placeholder="1.95" oninput="calculate()" />
+        </div>
+      </div>
+
+      <div id="inputs3Way" class="grid-3 hidden">
+        <div class="input-group">
+          <label for="sharp1">1 (Home)</label>
+          <input type="number" id="sharp1" step="0.001" placeholder="2.10" oninput="calculate()" />
+        </div>
+        <div class="input-group">
+          <label for="sharpX">X (Draw)</label>
+          <input type="number" id="sharpX" step="0.001" placeholder="3.40" oninput="calculate()" />
+        </div>
+        <div class="input-group">
+          <label for="sharp2">2 (Away)</label>
+          <input type="number" id="sharp2" step="0.001" placeholder="3.60" oninput="calculate()" />
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <span>Sharp Vig: <strong id="vigDisplay">—</strong></span>
+        <span>Method: <strong>Multiplicative</strong></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">2. Target Bookmaker & Selection</div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label for="targetSide">Target Outcome</label>
+          <select id="targetSide" onchange="calculate()">
+            <option value="0">Side A (Over / Home)</option>
+            <option value="1">Side B (Under / Away)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="softOdds">Your Book's Odds</label>
+          <input type="number" id="softOdds" step="0.001" placeholder="2.05" oninput="calculate()" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 10px;">
+        <div class="input-group">
+          <label for="bankroll">Bankroll (Optional)</label>
+          <input type="number" id="bankroll" step="1" placeholder="10000" oninput="calculate()" />
+        </div>
+        <div class="input-group">
+          <label for="kellyFrac">Kelly Fraction</label>
+          <select id="kellyFrac" onchange="calculate()">
+            <option value="0.25" selected>Quarter Kelly (0.25x)</option>
+            <option value="0.5">Half Kelly (0.50x)</option>
+            <option value="1">Full Kelly (1.00x)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div class="stat-box">
+          <div class="stat-label">True Probability</div>
+          <div class="stat-val" id="trueProbDisplay">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Fair No-Vig Odds</div>
+          <div class="stat-val" id="fairOddsDisplay">—</div>
+        </div>
+      </div>
+
+      <div class="ev-banner" id="evBanner">Enter sharp & target odds</div>
+
+      <div class="input-group" style="margin-top: 10px;">
+        <label for="fixtureNote">Fixture / Line Note (for CLV Log)</label>
+        <input type="text" id="fixtureNote" placeholder="e.g. Lakers O224.5 @ 2.05" style="font-weight: 400; font-size: 0.9rem;" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="clearInputs()">Clear</button>
+        <button class="btn btn-primary" onclick="saveBet()">Save to CLV Log</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="log-header">
+        <div class="section-title" style="margin-bottom: 0;">3. Night-Before CLV Tracker</div>
+        <span class="badge" id="clvSummary">0 Bets</span>
+      </div>
+      <div id="logList">
+        <p style="font-size: 0.82rem; color: var(--text-muted);">No saved bets yet. Save +EV picks above and enter closing odds at kickoff/tip-off to verify your edge.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let marketType = 2;
+    let currentCalc = null;
+
+    // Load saved bankroll & logs
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedBankroll = localStorage.getItem("sharpev_bankroll");
+      if (savedBankroll) document.getElementById("bankroll").value = savedBankroll;
+      renderLogs();
+    });
+
+    function setMarketType(type) {
+      marketType = type;
+      document.getElementById("tab2Way").classList.toggle("active", type === 2);
+      document.getElementById("tab3Way").classList.toggle("active", type === 3);
+      document.getElementById("inputs2Way").classList.toggle("hidden", type !== 2);
+      document.getElementById("inputs3Way").classList.toggle("hidden", type !== 3);
+
+      const select = document.getElementById("targetSide");
+      if (type === 2) {
+        select.innerHTML = `
+          <option value="0">Side A (Over / Home)</option>
+          <option value="1">Side B (Under / Away)</option>
+        `;
+      } else {
+        select.innerHTML = `
+          <option value="0">1 (Home Win)</option>
+          <option value="1">X (Draw)</option>
+          <option value="2">2 (Away Win)</option>
+        `;
+      }
+      calculate();
+    }
+
+    function calculate() {
+      let sharpOdds = [];
+      if (marketType === 2) {
+        const a = parseFloat(document.getElementById("sharpA2").value);
+        const b = parseFloat(document.getElementById("sharpB2").value);
+        if (a > 1 && b > 1) sharpOdds = [a, b];
+      } else {
+        const o1 = parseFloat(document.getElementById("sharp1").value);
+        const ox = parseFloat(document.getElementById("sharpX").value);
+        const o2 = parseFloat(document.getElementById("sharp2").value);
+        if (o1 > 1 && ox > 1 && o2 > 1) sharpOdds = [o1, ox, o2];
+      }
+
+      const vigEl = document.getElementById("vigDisplay");
+      const trueProbEl = document.getElementById("trueProbDisplay");
+      const fairOddsEl = document.getElementById("fairOddsDisplay");
+      const evBanner = document.getElementById("evBanner");
+
+      if (sharpOdds.length === 0) {
+        vigEl.textContent = "—";
+        trueProbEl.textContent = "—";
+        fairOddsEl.textContent = "—";
+        evBanner.className = "ev-banner";
+        evBanner.textContent = "Enter sharp & target odds";
+        currentCalc = null;
+        return;
+      }
+
+      // Implied probabilities & Multiplicative Devig
+      const impliedProbs = sharpOdds.map(o => 1 / o);
+      const totalImplied = impliedProbs.reduce((sum, p) => sum + p, 0);
+      const vig = (totalImplied - 1) * 100;
+      vigEl.textContent = vig.toFixed(2) + "%";
+
+      const targetIdx = parseInt(document.getElementById("targetSide").value, 10);
+      const trueProb = impliedProbs[targetIdx] / totalImplied;
+      const fairOdds = 1 / trueProb;
+
+      trueProbEl.textContent = (trueProb * 100).toFixed(2) + "%";
+      fairOddsEl.textContent = fairOdds.toFixed(3);
+
+      const softOdds = parseFloat(document.getElementById("softOdds").value);
+      const bankroll = parseFloat(document.getElementById("bankroll").value);
+      const kellyFrac = parseFloat(document.getElementById("kellyFrac").value);
+
+      if (!isNaN(bankroll) && bankroll > 0) {
+        localStorage.setItem("sharpev_bankroll", bankroll);
+      }
+
+      if (!(softOdds > 1)) {
+        evBanner.className = "ev-banner";
+        evBanner.textContent = `Fair Odds: ${fairOdds.toFixed(3)} — Enter your book's odds`;
+        currentCalc = null;
+        return;
+      }
+
+      const ev = (trueProb * softOdds) - 1;
+      const evPct = ev * 100;
+
+      // Kelly Criterion: f* = (bp - q) / b = (p * odds - 1) / (odds - 1)
+      const fullKelly = ev / (softOdds - 1);
+      const recKellyPct = Math.max(0, fullKelly * kellyFrac * 100);
+      const stakeAmt = (!isNaN(bankroll) && bankroll > 0 && ev > 0)
+        ? ` (${((recKellyPct / 100) * bankroll).toFixed(0)})`
+        : "";
+
+      if (ev > 0) {
+        evBanner.className = "ev-banner positive";
+        evBanner.textContent = `+${evPct.toFixed(2)}% EV  |  Stake: ${recKellyPct.toFixed(2)}%${stakeAmt}`;
+      } else {
+        evBanner.className = "ev-banner negative";
+        evBanner.textContent = `${evPct.toFixed(2)}% EV (No Edge)`;
+      }
+
+      const sideLabel = document.getElementById("targetSide").selectedOptions[0].text;
+      currentCalc = {
+        sideLabel,
+        softOdds,
+        fairOdds: parseFloat(fairOdds.toFixed(3)),
+        evPct: parseFloat(evPct.toFixed(2))
+      };
+    }
+
+    function clearInputs() {
+      ["sharpA2", "sharpB2", "sharp1", "sharpX", "sharp2", "softOdds", "fixtureNote"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      calculate();
+    }
+
+    function saveBet() {
+      if (!currentCalc) {
+        alert("Calculate a valid bet with sharp and target odds first.");
+        return;
+      }
+      const note = document.getElementById("fixtureNote").value.trim() || `${currentCalc.sideLabel} Pick`;
+      const logs = JSON.parse(localStorage.getItem("sharpev_logs") || "[]");
+      logs.unshift({
+        id: Date.now(),
+        note,
+        takenOdds: currentCalc.softOdds,
+        fairOdds: currentCalc.fairOdds,
+        evPct: currentCalc.evPct,
+        closingOdds: null,
+        date: new Date().toLocaleDateString([], { month: "short", day: "numeric" })
+      });
+      localStorage.setItem("sharpev_logs", JSON.stringify(logs));
+      document.getElementById("fixtureNote").value = "";
+      renderLogs();
+    }
+
+    function updateClosing(id, val) {
+      const closing = parseFloat(val);
+      const logs = JSON.parse(localStorage.getItem("sharpev_logs") || "[]");
+      const item = logs.find(x => x.id === id);
+      if (item) {
+        item.closingOdds = closing > 1 ? closing : null;
+        localStorage.setItem("sharpev_logs", JSON.stringify(logs));
+        renderLogs();
+      }
+    }
+
+    function deleteLog(id) {
+      const logs = JSON.parse(localStorage.getItem("sharpev_logs") || "[]").filter(x => x.id !== id);
+      localStorage.setItem("sharpev_logs", JSON.stringify(logs));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const logs = JSON.parse(localStorage.getItem("sharpev_logs") || "[]");
+      const listEl = document.getElementById("logList");
+      const summaryEl = document.getElementById("clvSummary");
+
+      if (logs.length === 0) {
+        summaryEl.textContent = "0 Bets";
+        listEl.innerHTML = `<p style="font-size: 0.82rem; color: var(--text-muted);">No saved bets yet. Save +EV picks above and enter closing odds at kickoff/tip-off to verify your edge.</p>`;
+        return;
+      }
+
+      let clvBeatCount = 0;
+      let closedCount = 0;
+
+      listEl.innerHTML = logs.map(item => {
+        let clvHtml = `<span>Close: <input class="clv-input" type="number" step="0.001" placeholder="Odds" value="${item.closingOdds || ""}" onchange="updateClosing(${item.id}, this.value)" /></span>`;
+        if (item.closingOdds && item.closingOdds > 1) {
+          closedCount++;
+          const clvPct = ((item.takenOdds / item.closingOdds) - 1) * 100;
+          if (clvPct > 0) clvBeatCount++;
+          const cls = clvPct >= 0 ? "pill-pos" : "pill-neg";
+          const sign = clvPct >= 0 ? "+" : "";
+          clvHtml += `<span class="${cls}">CLV: ${sign}${clvPct.toFixed(2)}%</span>`;
+        } else {
+          clvHtml += `<span>CLV: Pending</span>`;
+        }
+
+        const evSign = item.evPct >= 0 ? "+" : "";
+        return `
+          <div class="log-item">
+            <div class="log-top">
+              <span>${item.note} (${item.date})</span>
+              <span class="${item.evPct >= 0 ? "pill-pos" : "pill-neg"}">${evSign}${item.evPct}% EV</span>
+            </div>
+            <div class="log-sub">
+              <span>Bet: <strong>${item.takenOdds}</strong> (Fair ${item.fairOdds})</span>
+              ${clvHtml}
+              <button class="del-btn" onclick="deleteLog(${item.id})" title="Delete">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      summaryEl.textContent = closedCount > 0
+        ? `${clvBeatCount}/${closedCount} Beat Close`
+        : `${logs.length} Saved`;
+    }
+  </script>
+</body>
+  </html>
+        
